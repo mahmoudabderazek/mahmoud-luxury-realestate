@@ -671,6 +671,54 @@
             color: rgba(255,255,255,0.5);
         }
 
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1001;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .menu-bar {
+            display: block;
+            width: 26px;
+            height: 2px;
+            background: #1a1a1a;
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .menu-toggle.active .menu-bar:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .menu-toggle.active .menu-bar:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active .menu-bar:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .mobile-overlay.active {
+            opacity: 1;
+        }
+
         /* Responsive */
         @media (max-width: 968px) {
             .hero h1 {
@@ -695,8 +743,54 @@
                 gap: 50px;
             }
 
+            .menu-toggle {
+                display: flex;
+            }
+
             .nav-links {
-                display: none;
+                position: fixed;
+                top: 0;
+                right: -300px;
+                width: 300px;
+                height: 100vh;
+                background: #ffffff;
+                flex-direction: column;
+                padding: 100px 40px 40px;
+                gap: 0;
+                box-shadow: -4px 0 30px rgba(0, 0, 0, 0.1);
+                transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+                z-index: 1000;
+                display: flex;
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .nav-links li {
+                list-style: none;
+            }
+
+            .nav-links a {
+                font-size: 18px;
+                padding: 16px 0;
+                display: block;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+                letter-spacing: 0.5px;
+            }
+
+            .nav-links a:hover {
+                color: #c9a95f;
+                padding-left: 8px;
+            }
+
+            .nav-links .whatsapp-btn {
+                margin-top: 20px;
+                text-align: center;
+            }
+
+            .mobile-overlay {
+                display: block;
             }
 
             .cta-group {
@@ -726,6 +820,10 @@
             .contact-form {
                 padding: 30px 20px;
             }
+
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -735,6 +833,11 @@
         <div class="container">
             <nav>
                 <div class="logo">Mahmoud <span>Elakour</span></div>
+                <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                    <span class="menu-bar"></span>
+                    <span class="menu-bar"></span>
+                    <span class="menu-bar"></span>
+                </button>
                 <ul class="nav-links">
                     <li><a href="#why-choose">Why Choose Me</a></li>
                     <li><a href="#specializations">Expertise</a></li>
@@ -745,6 +848,7 @@
             </nav>
         </div>
     </header>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
 
     <!-- Hero Section -->
     <section class="hero">
@@ -1079,6 +1183,41 @@
     </footer>
 
     <script>
+        // Mobile menu toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+
+        function openMenu() {
+            menuToggle.classList.add('active');
+            navLinks.classList.add('active');
+            mobileOverlay.classList.add('active');
+            menuToggle.setAttribute('aria-expanded', 'true');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            menuToggle.classList.remove('active');
+            navLinks.classList.remove('active');
+            mobileOverlay.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        menuToggle.addEventListener('click', function() {
+            if (navLinks.classList.contains('active')) {
+                closeMenu();
+            } else {
+                openMenu();
+            }
+        });
+
+        mobileOverlay.addEventListener('click', closeMenu);
+
+        navLinks.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', closeMenu);
+        });
+
         // Smooth scrolling
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
